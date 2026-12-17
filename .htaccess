@@ -29,6 +29,9 @@
     RewriteCond %{REQUEST_URI} ^/\.well-known [NC]
     RewriteRule ^ - [L]
 
+    # Rewrite empty root directly to public/index.php
+    RewriteRule ^$ public/index.php [L]
+
     # Serve existing public files directly (including public/storage assets)
     RewriteCond %{REQUEST_URI} !^/public/
     RewriteCond %{DOCUMENT_ROOT}/public%{REQUEST_URI} -f [OR]
@@ -39,9 +42,6 @@
     RewriteRule ^(app|bootstrap|config|database|resources|routes|tests|vendor)(/|$) - [F,L,NC]
     RewriteRule ^storage/(app|framework|logs|pail)(/|$) - [F,L,NC]
     RewriteRule ^storage/?$ - [F,L,NC]
-
-    # Rewrite empty root to public/index.php
-    RewriteRule ^$ public/index.php [L]
 
     # Send all other requests to public/index.php
     RewriteCond %{REQUEST_URI} !^/\.well-known
