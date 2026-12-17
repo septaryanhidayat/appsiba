@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\ImageService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -25,25 +26,9 @@ class OrganizationStructure extends Model
      */
     public function getFotoUrlAttribute(): string
     {
-        if ($this->foto) {
-            if (str_starts_with($this->foto, 'http://') || str_starts_with($this->foto, 'https://')) {
-                return $this->foto;
-            }
-            if (str_starts_with($this->foto, 'assets/')) {
-                return asset($this->foto);
-            }
-            if (file_exists(public_path($this->foto))) {
-                return asset($this->foto);
-            }
-            if (file_exists(public_path('storage/'.$this->foto))) {
-                return asset('storage/'.$this->foto);
-            }
-            if (file_exists(storage_path('app/public/'.$this->foto))) {
-                return asset('storage/'.$this->foto);
-            }
-        }
+        $fallback = 'https://ui-avatars.com/api/?name='.urlencode($this->nama).'&background=047857&color=ffffff&size=200&bold=true';
 
-        return 'https://ui-avatars.com/api/?name='.urlencode($this->nama).'&background=047857&color=ffffff&size=200&bold=true';
+        return (string) ImageService::resolvePublicUrl($this->foto, $fallback);
     }
 
     /**

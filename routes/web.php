@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PublicController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 /*
 |--------------------------------------------------------------------------
@@ -71,6 +72,32 @@ Route::post('/kontak/kirim', [PublicController::class, 'storeBukuTamu'])->middle
 Route::get('/verifikasi-surat', [PublicController::class, 'verifikasiSurat'])->name('letter.verify.index');
 Route::get('/surat/verifikasi/{hash?}', [PublicController::class, 'verifikasiSurat'])->name('letter.verify');
 Route::get('/verifikasi-surat/{hash}', [PublicController::class, 'verifikasiSurat']);
+
+// Fallback aman untuk file public storage jika symlink public/storage belum aktif di server
+Route::get('/storage/{path}', function (string $path) {
+    $cleanPath = ltrim(str_replace('\\', '/', $path), '/');
+
+    if ($cleanPath === '' || str_contains($cleanPath, '..')) {
+        abort(404);
+    }
+
+    foreach (explode('/', $cleanPath) as $segment) {
+        if ($segment === '' || str_starts_with($segment, '.')) {
+            abort(404);
+        }
+    }
+
+    $basePath = realpath(Storage::disk('public')->path(''));
+    $fullPath = realpath(Storage::disk('public')->path($cleanPath));
+
+    if (! $basePath || ! $fullPath || ! str_starts_with($fullPath, $basePath.DIRECTORY_SEPARATOR) || ! is_file($fullPath)) {
+        abort(404);
+    }
+
+    return response()->file($fullPath, [
+        'Cache-Control' => 'public, max-age=31536000',
+    ]);
+})->where('path', '.*')->name('storage.public.fallback');
 
 /*
 |--------------------------------------------------------------------------

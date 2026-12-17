@@ -91,8 +91,8 @@
             <div class="grid sm:grid-cols-2 gap-4">
                 <div class="border border-slate-200 rounded-xl p-3 text-center bg-slate-50">
                     <span class="text-[11px] font-bold uppercase text-slate-500 block mb-2">Foto KTP</span>
-                    @if($registration->foto_ktp)
-                        <img src="{{ asset('storage/' . $registration->foto_ktp) }}" alt="KTP" class="max-h-44 mx-auto rounded-lg object-contain shadow-sm">
+                    @if($registration->foto_ktp_url)
+                        <img src="{{ $registration->foto_ktp_url }}" alt="KTP" class="max-h-44 mx-auto rounded-lg object-contain shadow-sm">
                     @else
                         <div class="py-10 text-slate-400 text-xs italic">Tidak ada foto KTP yang dilampirkan.</div>
                     @endif
@@ -100,8 +100,8 @@
 
                 <div class="border border-slate-200 rounded-xl p-3 text-center bg-slate-50">
                     <span class="text-[11px] font-bold uppercase text-slate-500 block mb-2">Foto Usaha / Kios</span>
-                    @if($registration->foto_usaha)
-                        <img src="{{ asset('storage/' . $registration->foto_usaha) }}" alt="Kios" class="max-h-44 mx-auto rounded-lg object-contain shadow-sm">
+                    @if($registration->foto_usaha_url)
+                        <img src="{{ $registration->foto_usaha_url }}" alt="Kios" class="max-h-44 mx-auto rounded-lg object-contain shadow-sm">
                     @else
                         <div class="py-10 text-slate-400 text-xs italic">Tidak ada foto kios yang dilampirkan.</div>
                     @endif

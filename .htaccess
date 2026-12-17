@@ -29,14 +29,16 @@
     RewriteCond %{REQUEST_URI} ^/\.well-known [NC]
     RewriteRule ^ - [L]
 
-    # Block direct access to core Laravel directories
-    RewriteRule ^(app|bootstrap|config|database|resources|routes|storage|tests|vendor)(/|$) - [F,L,NC]
-
-    # Serve existing public files directly
+    # Serve existing public files directly (including public/storage assets)
     RewriteCond %{REQUEST_URI} !^/public/
     RewriteCond %{DOCUMENT_ROOT}/public%{REQUEST_URI} -f [OR]
     RewriteCond %{DOCUMENT_ROOT}/public%{REQUEST_URI} -d
     RewriteRule ^(.*)$ public/$1 [L]
+
+    # Block direct access to core Laravel directories (allow /storage/* fallback to Laravel)
+    RewriteRule ^(app|bootstrap|config|database|resources|routes|tests|vendor)(/|$) - [F,L,NC]
+    RewriteRule ^storage/(app|framework|logs|pail)(/|$) - [F,L,NC]
+    RewriteRule ^storage/?$ - [F,L,NC]
 
     # Rewrite empty root to public/index.php
     RewriteRule ^$ public/index.php [L]

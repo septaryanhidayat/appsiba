@@ -609,4 +609,47 @@ class AppsiWebTest extends TestCase
         $destroy->assertRedirect();
         $this->assertDatabaseMissing('inboxes', ['id' => $inbox->id]);
     }
+
+    public function test_web_setting_image_urls_resolve_per_request_host_without_cache_poisoning(): void
+    {
+        Cache::forget('web_settings_global');
+
+        // First request from staging host populates cache
+        $stagingResponse = $this->get('https://appsiba.berandadigital.net/');
+        $stagingResponse->assertStatus(200);
+        $stagingResponse->assertSee('https://appsiba.berandadigital.net/assets/images/appsi-logo.png', false);
+
+        // Subsequent request from primary domain must use primary domain, not cached staging host
+        $primaryResponse = $this->get('https://appsiba.or.id/');
+        $primaryResponse->assertStatus(200);
+        $primaryResponse->assertSee('https://appsiba.or.id/assets/images/appsi-logo.png', false);
+        $primaryResponse->assertSee('https://appsiba.or.id/assets/images/ketua-hero.webp', false);
+        $primaryResponse->assertSee('https://appsiba.or.id/assets/images/ketua-semangat.webp', false);
+        $primaryResponse->assertDontSee('https://appsiba.berandadigital.net/assets/images/appsi-logo.png', false);
+
+        $aboutResponse = $this->get('https://appsiba.or.id/tentang-kami');
+        $aboutResponse->assertStatus(200);
+        $aboutResponse->assertSee('https://appsiba.or.id/assets/images/ketua-appsi-banyuasin.webp', false);
+    }
+
+    public function test_public_storage_fallback_route_and_storage_prefixed_model_urls(): void
+    {
+        Storage::fake('public');
+
+        $image = UploadedFile::fake()->image('ketua-test.png', 100, 100);
+        Storage::disk('public')->put('members/ketua-test.png', file_get_contents($image->getRealPath()));
+        Storage::disk('public')->put('.htaccess', 'Deny from all');
+
+        // Storage-prefixed paths saved by MemberController must resolve cleanly even without public/storage symlink
+        $member = Member::first();
+        $this->assertNotNull($member);
+        $member->update(['foto' => 'storage/members/ketua-test.png']);
+
+        $this->assertStringEndsWith('/storage/members/ketua-test.png', $member->fresh()->foto_url);
+
+        // Public fallback route serves valid files and blocks dotfiles/traversal
+        $this->get('/storage/members/ketua-test.png')->assertStatus(200);
+        $this->get('/storage/.htaccess')->assertStatus(404);
+        $this->get('/storage/../.env')->assertStatus(404);
+    }
 }

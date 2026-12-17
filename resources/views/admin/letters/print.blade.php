@@ -237,11 +237,7 @@
             <table class="kop-table">
                 <tr>
                     <td class="kop-logo-col">
-                        @if(!empty($settings['logo']))
-                            <img src="{{ asset('storage/' . $settings['logo']) }}" alt="Logo APPSI" class="kop-logo-img">
-                        @else
-                            <img src="{{ asset('assets/images/appsi-logo.png') }}" alt="Logo APPSI" class="kop-logo-img">
-                        @endif
+                        <img src="{{ \App\Models\Setting::imageUrl('logo', 'assets/images/appsi-logo.png') }}" alt="Logo APPSI" class="kop-logo-img">
                     </td>
                     <td class="kop-text-col">
                         <div class="kop-title-sub">DEWAN PIMPINAN DAERAH</div>

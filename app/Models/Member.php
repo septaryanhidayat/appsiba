@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\ImageService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -34,25 +35,11 @@ class Member extends Model
 
     public function getFotoUrlAttribute(): string
     {
-        if ($this->foto && file_exists(public_path($this->foto))) {
-            return asset($this->foto);
-        }
-        if ($this->foto && file_exists(storage_path('app/public/'.$this->foto))) {
-            return asset('storage/'.$this->foto);
-        }
-
-        return asset('assets/images/default-avatar-gray.png');
+        return (string) ImageService::resolvePublicUrl($this->foto, 'assets/images/default-avatar-gray.png');
     }
 
     public function getFotoUsahaUrlAttribute(): string
     {
-        if ($this->foto_usaha && file_exists(public_path($this->foto_usaha))) {
-            return asset($this->foto_usaha);
-        }
-        if ($this->foto_usaha && file_exists(storage_path('app/public/'.$this->foto_usaha))) {
-            return asset('storage/'.$this->foto_usaha);
-        }
-
-        return asset('assets/images/appsi-logo.png');
+        return (string) ImageService::resolvePublicUrl($this->foto_usaha, 'assets/images/appsi-logo.png');
     }
 }

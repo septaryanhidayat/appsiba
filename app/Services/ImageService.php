@@ -99,6 +99,67 @@ class ImageService
     }
 
     /**
+     * Store a non-converted public file (e.g. ICO/SVG favicon) and mirror it to public/storage.
+     */
+    public static function storePublicFile(UploadedFile $file, string $directory, string $disk = 'public'): string
+    {
+        $stored = $file->store($directory, $disk);
+
+        if ($disk === 'public') {
+            $publicDestDir = public_path('storage/'.trim($directory, '/'));
+            if (! is_dir($publicDestDir)) {
+                @mkdir($publicDestDir, 0777, true);
+            }
+            @copy(Storage::disk('public')->path($stored), public_path('storage/'.$stored));
+        }
+
+        return $stored;
+    }
+
+    /**
+     * Resolve a stored image/asset path into a URL for the active request host.
+     */
+    public static function resolvePublicUrl(?string $path, ?string $default = null, bool $preferWebp = false): ?string
+    {
+        $fallback = $default !== null
+            ? ((str_starts_with($default, 'http://') || str_starts_with($default, 'https://')) ? $default : asset($default))
+            : null;
+
+        if (empty($path)) {
+            return $fallback;
+        }
+
+        $normalized = ltrim(str_replace('\\', '/', trim($path)), '/');
+
+        if (str_starts_with($normalized, 'http://') || str_starts_with($normalized, 'https://')) {
+            return $normalized;
+        }
+
+        $candidates = [];
+        if ($preferWebp) {
+            $webp = preg_replace('/\.(jpg|jpeg|png)$/i', '.webp', $normalized);
+            if ($webp && $webp !== $normalized) {
+                $candidates[] = $webp;
+            }
+        }
+        $candidates[] = $normalized;
+
+        foreach ($candidates as $candidate) {
+            if (is_file(public_path($candidate))) {
+                return asset($candidate);
+            }
+
+            $cleanStorage = str_starts_with($candidate, 'storage/') ? substr($candidate, 8) : $candidate;
+
+            if (is_file(public_path('storage/'.$cleanStorage)) || Storage::disk('public')->exists($cleanStorage)) {
+                return asset('storage/'.$cleanStorage);
+            }
+        }
+
+        return $fallback;
+    }
+
+    /**
      * Alias for uploadAndConvertToWebp.
      */
     public static function convertToWebp(

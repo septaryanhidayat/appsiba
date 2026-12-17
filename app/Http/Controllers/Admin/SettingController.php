@@ -106,7 +106,7 @@ class SettingController extends Controller
             if ($oldFavicon) {
                 ImageService::delete($oldFavicon);
             }
-            $faviconPath = $request->file('favicon')->store('settings', 'public');
+            $faviconPath = ImageService::storePublicFile($request->file('favicon'), 'settings', 'public');
             Setting::set('favicon', $faviconPath);
         }
 

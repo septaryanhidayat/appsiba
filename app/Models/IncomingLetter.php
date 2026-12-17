@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\ImageService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -28,13 +29,6 @@ class IncomingLetter extends Model
 
     public function getFileLampiranUrlAttribute(): ?string
     {
-        if ($this->file_lampiran && file_exists(public_path($this->file_lampiran))) {
-            return asset($this->file_lampiran);
-        }
-        if ($this->file_lampiran && file_exists(storage_path('app/public/'.$this->file_lampiran))) {
-            return asset('storage/'.$this->file_lampiran);
-        }
-
-        return null;
+        return ImageService::resolvePublicUrl($this->file_lampiran);
     }
 }

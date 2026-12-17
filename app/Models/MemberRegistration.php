@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\ImageService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -28,25 +29,11 @@ class MemberRegistration extends Model
 
     public function getFotoKtpUrlAttribute(): ?string
     {
-        if ($this->foto_ktp && file_exists(public_path($this->foto_ktp))) {
-            return asset($this->foto_ktp);
-        }
-        if ($this->foto_ktp && file_exists(storage_path('app/public/'.$this->foto_ktp))) {
-            return asset('storage/'.$this->foto_ktp);
-        }
-
-        return null;
+        return ImageService::resolvePublicUrl($this->foto_ktp);
     }
 
     public function getFotoUsahaUrlAttribute(): ?string
     {
-        if ($this->foto_usaha && file_exists(public_path($this->foto_usaha))) {
-            return asset($this->foto_usaha);
-        }
-        if ($this->foto_usaha && file_exists(storage_path('app/public/'.$this->foto_usaha))) {
-            return asset('storage/'.$this->foto_usaha);
-        }
-
-        return null;
+        return ImageService::resolvePublicUrl($this->foto_usaha);
     }
 }
